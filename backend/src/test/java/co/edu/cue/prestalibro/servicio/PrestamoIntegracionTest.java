@@ -68,6 +68,33 @@ void rechazaCuartoPrestamoActivo() {
             estudiante.getId())).isEqualTo(3);
 }
 
+    @Test
+    void calculaMultaYRespetaElTope() {
+    Estudiante estudiante = crearEstudiante("Laura");
+    Libro libro1 = crearLibro("Libro de Java", 2);
+    Libro libro2 = crearLibro("Libro de pruebas", 2);
+
+    LocalDate fecha = LocalDate.of(2026, 12, 1);
+
+    DetallePrestamo prestamo1 = servicio.prestar(
+            estudiante.getId(), libro1.getId(), fecha);
+
+    DetallePrestamo prestamo2 = servicio.prestar(
+            estudiante.getId(), libro2.getId(), fecha);
+
+    DetallePrestamo devolucion1 = servicio.devolver(
+            prestamo1.id(), LocalDate.of(2026, 12, 11));
+
+    DetallePrestamo devolucion2 = servicio.devolver(
+            prestamo2.id(), LocalDate.of(2027, 1, 15));
+
+    assertThat(devolucion1.multa()).isEqualTo(3000);
+    assertThat(devolucion1.estado()).isEqualTo("DEVUELTO");
+
+    assertThat(devolucion2.multa()).isEqualTo(20000);
+    assertThat(devolucion2.estado()).isEqualTo("DEVUELTO");
+}
+
     private Estudiante crearEstudiante(String nombre) {
         return estudiantes.save(new Estudiante("cod-" + nombre, nombre));
     }
