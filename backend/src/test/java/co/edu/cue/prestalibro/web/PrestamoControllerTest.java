@@ -7,6 +7,7 @@ import java.util.List;
 import static org.hamcrest.Matchers.hasSize;
 import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -64,6 +65,24 @@ void creaPrestamoCorrectamente() throws Exception {
             .andExpect(jsonPath("$.estado").value("ACTIVO"));
 
     verify(servicio).prestar(1L, 4L, LocalDate.of(2026, 12, 1));
+}
+    
+    @Test
+void rechazaPrestamoSinFecha() throws Exception {
+
+    mockMvc.perform(post("/api/prestamos")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                    {
+                        "estudianteId": 1,
+                        "libroId": 4
+                    }
+                    """))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.mensaje")
+                    .value("La fecha del préstamo es obligatoria"));
+
+    verifyNoInteractions(servicio);
 }
 
     private DetallePrestamo prestamoActivo(Long id) {
