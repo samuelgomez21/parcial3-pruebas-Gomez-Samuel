@@ -22,6 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import co.edu.cue.prestalibro.servicio.DetallePrestamo;
 import co.edu.cue.prestalibro.servicio.PrestamoServicio;
+import co.edu.cue.prestalibro.servicio.RecursoNoEncontradoException;
 
 @WebMvcTest(PrestamoController.class)
 class PrestamoControllerTest {
@@ -83,6 +84,25 @@ void rechazaPrestamoSinFecha() throws Exception {
                     .value("La fecha del préstamo es obligatoria"));
 
     verifyNoInteractions(servicio);
+}
+
+    @Test
+void rechazaDevolucionDePrestamoInexistente() throws Exception {
+
+    when(servicio.devolver(99L, LocalDate.of(2026, 12, 10)))
+            .thenThrow(new RecursoNoEncontradoException(
+                    "No existe el préstamo 99"));
+
+    mockMvc.perform(post("/api/prestamos/99/devolucion")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                    {
+                        "fechaDevolucion": "2026-12-10"
+                    }
+                    """))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.mensaje")
+                    .value("No existe el préstamo 99"));
 }
 
     private DetallePrestamo prestamoActivo(Long id) {
