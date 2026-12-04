@@ -118,6 +118,28 @@ void rechazaSegundaDevolucion() {
             .isEqualTo(LocalDate.of(2026, 12, 5));
 }
 
+// Verifica que devolver en la fecha limite no genere multa y reponga el ejemplar.
+
+   @Test
+void devuelveEnFechaLimiteSinMulta() {
+    Estudiante estudiante = crearEstudiante("Daniela");
+    Libro libro = crearLibro("Libro de programacion", 2);
+
+    DetallePrestamo prestamo = servicio.prestar(
+            estudiante.getId(), libro.getId(),
+            LocalDate.of(2026, 12, 1));
+
+    DetallePrestamo devolucion = servicio.devolver(
+            prestamo.id(), LocalDate.of(2026, 12, 8));
+
+    assertThat(devolucion.multa()).isEqualTo(0);
+    assertThat(devolucion.estado()).isEqualTo("DEVUELTO");
+
+    assertThat(libros.findById(libro.getId())
+            .orElseThrow().getEjemplaresDisponibles())
+            .isEqualTo(2);
+}
+
     private Estudiante crearEstudiante(String nombre) {
         return estudiantes.save(new Estudiante("cod-" + nombre, nombre));
     }
