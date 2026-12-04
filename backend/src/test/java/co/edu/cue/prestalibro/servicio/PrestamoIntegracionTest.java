@@ -95,6 +95,29 @@ void rechazaCuartoPrestamoActivo() {
     assertThat(devolucion2.estado()).isEqualTo("DEVUELTO");
 }
 
+    @Test
+void rechazaSegundaDevolucion() {
+    Estudiante estudiante = crearEstudiante("Santiago");
+    Libro libro = crearLibro("Libro de arquitectura", 2);
+
+    DetallePrestamo prestamo = servicio.prestar(
+            estudiante.getId(), libro.getId(),
+            LocalDate.of(2026, 12, 1));
+
+    servicio.devolver(
+            prestamo.id(), LocalDate.of(2026, 12, 5));
+
+    assertThatThrownBy(() ->
+            servicio.devolver(
+                    prestamo.id(), LocalDate.of(2026, 12, 20)))
+            .isInstanceOf(OperacionNoPermitidaException.class)
+            .hasMessage("El préstamo ya fue devuelto");
+
+    assertThat(prestamos.findById(prestamo.id())
+            .orElseThrow().getFechaDevolucion())
+            .isEqualTo(LocalDate.of(2026, 12, 5));
+}
+
     private Estudiante crearEstudiante(String nombre) {
         return estudiantes.save(new Estudiante("cod-" + nombre, nombre));
     }
